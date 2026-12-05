@@ -1,0 +1,84 @@
+name: Release AAB
+
+# Builds the signed Google Play bundle (AAB). Manual: Actions -> Release AAB -> Run workflow.
+# The upload key comes from repository secrets and never touches the repo. This workflow never uploads to Play:
+# it publishes the AAB and its SHA-256 as a build artifact, and the owner uploads it in Play Console.
+#
+# Secrets: PICTURETHIS_UPLOAD_KEYSTORE_B64, PICTURETHIS_UPLOAD_KEYSTORE_PASSWORD, PICTURETHIS_UPLOAD_KEY_ALIAS, PICTURETHIS_UPLOAD_KEY_PASSWORD
+# Bump versionCode in app/build.gradle before each upload (Play rejects a repeated versionCode).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      KS_B64: ${{ secrets.PICTURETHIS_UPLOAD_KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.PICTURETHIS_UPLOAD_KEYSTORE_PASSWORD }}
+      KS_ALIAS: ${{ secrets.PICTURETHIS_UPLOAD_KEY_ALIAS }}
+      KEY_PASS: ${{ secrets.PICTURETHIS_UPLOAD_KEY_PASSWORD }}
+    steps:
+      - name: Check the signing secrets first
+        run: |
+          set -euo pipefail
+          for v in KS_B64 KS_PASS KS_ALIAS KEY_PASS; do
+            [ -n "${!v}" ] || { echo "::error::Missing secret for $v (see the header of this workflow)"; exit 1; }
+          done
+
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install SDK platform 36
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Decode the upload keystore
+        run: |
+          set -euo pipefail
+          umask 077
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/picturethis-upload.jks"
+          echo "PICTURETHIS_KEYSTORE_PATH=$RUNNER_TEMP/picturethis-upload.jks" >> "$GITHUB_ENV"
+          echo "PICTURETHIS_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+          echo "PICTURETHIS_KEY_ALIAS=$KS_ALIAS" >> "$GITHUB_ENV"
+          echo "PICTURETHIS_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+
+      - name: Build the release bundle
+        run: gradle --no-daemon :app:bundleRelease
+
+      - name: Verify the bundle is signed with the upload key
+        run: |
+          set -euo pipefail
+          aab=app/build/outputs/bundle/release/app-release.aab
+          out=$(jarsigner -verify -verbose -certs "$aab" 2>&1 || true)
+          echo "$out" | tail -n 15
+          echo "$out" | grep -q "jar verified" || { echo "::error::bundle is not signed"; exit 1; }
+          if echo "$out" | grep -q "Android Debug"; then echo "::error::bundle is signed with the debug key"; exit 1; fi
+          sha256sum "$aab" | tee app/build/outputs/bundle/release/app-release.aab.sha256
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: picturethis-aab
+          if-no-files-found: error
+          path: |
+            app/build/outputs/bundle/release/app-release.aab
+            app/build/outputs/bundle/release/app-release.aab.sha256
