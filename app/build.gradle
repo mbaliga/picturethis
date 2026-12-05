@@ -1,6 +1,28 @@
 plugins { id 'com.android.application' }
 android {
  namespace 'com.picturethis.prototype'
- compileSdk 35
- defaultConfig { applicationId 'com.picturethis.prototype'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.1.0-prototype' }
+ compileSdk 36
+ defaultConfig {
+  // Play identity (permanent once uploaded). The Kotlin/Java namespace above stays as is.
+  applicationId 'com.asoc.picturethis'
+  minSdk 26; targetSdk 36; versionCode 1; versionName '0.1.0-prototype'
+ }
+ // Upload-key signing comes from the environment only (CI secrets / your shell); nothing about it is committed.
+ // Without PICTURETHIS_KEYSTORE_PATH the release build is left unsigned.
+ def uploadKeystore = System.getenv('PICTURETHIS_KEYSTORE_PATH')
+ signingConfigs {
+  if (uploadKeystore) {
+   upload {
+    storeFile file(uploadKeystore)
+    storePassword System.getenv('PICTURETHIS_KEYSTORE_PASSWORD')
+    keyAlias System.getenv('PICTURETHIS_KEY_ALIAS')
+    keyPassword System.getenv('PICTURETHIS_KEY_PASSWORD')
+   }
+  }
+ }
+ buildTypes {
+  release {
+   if (uploadKeystore) { signingConfig signingConfigs.upload }
+  }
+ }
 }
