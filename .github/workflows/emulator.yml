@@ -25,8 +25,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: journey, api: 34, lens: none, front: none }
-          - { part: camera, api: 34, lens: virtualscene, front: emulated }
+          - { part: journey, api: 36, lens: none, front: none }
+          - { part: camera, api: 36, lens: emulated, front: emulated }
           - { part: camera, api: 31, lens: emulated, front: emulated }
     steps:
       - uses: actions/checkout@v4

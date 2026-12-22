@@ -25,6 +25,32 @@ class Mask(val width: Int, val height: Int, val data: ByteArray = ByteArray(widt
     val isEmpty: Boolean get() = data.all { it.toInt() == 0 }
     fun at(x: Int, y: Int): Int = data[y * width + x].toInt() and 255
 
+    /** The painted rectangle in cells, one cell wider on each side so smooth edges are inside it. Null when empty. */
+    fun bounds(): Bounds? {
+        var x0 = width; var x1 = -1; var y0 = height; var y1 = -1
+        for (y in 0 until height) {
+            val row = y * width
+            var a = 0
+            while (a < width && data[row + a].toInt() == 0) a++
+            if (a == width) continue
+            var b = width - 1
+            while (data[row + b].toInt() == 0) b--
+            if (a < x0) x0 = a
+            if (b > x1) x1 = b
+            if (y < y0) y0 = y
+            y1 = y
+        }
+        return if (y1 < 0) null else Bounds((x0 - 1f) / width, (y0 - 1f) / height, (x1 + 2f) / width, (y1 + 2f) / height)
+    }
+
+    /** Normalised to the picture. */
+    class Bounds(val left: Float, val top: Float, val right: Float, val bottom: Float) {
+        fun row(v: Float) = v in top..bottom
+        /** The columns of a row [w] pixels wide that can hold any coverage. */
+        fun from(w: Int) = maxOf(0, floor(left * w).toInt() - 1)
+        fun to(w: Int) = minOf(w, ceil(right * w).toInt() + 1)
+    }
+
     /** Smooth coverage 0..1 at a normalised position. */
     fun sample(u: Float, v: Float): Float {
         val fx = u * width - 0.5f

@@ -26,6 +26,7 @@ class Renderer(
     private val air = airColour()
     private val shade = Shade(scene, width, height, subject, air)
     private val grade = Grade(scene.glass, width, height)
+    private val locked = protect?.bounds()
     private val copyOnly = scene.isUntouched
     private var behind: Plane? = null
     private var front: Plane? = null
@@ -266,9 +267,11 @@ class Renderer(
 
     /** Exact inside the painted area; blended only outside it. */
     private fun protectRow(m: Mask, y: Int, original: IntArray, out: IntArray, at: Int) {
+        val area = locked ?: return
         val my = (y.toLong() * m.height / height).toInt()
         val v = (y + 0.5f) / height
-        for (x in 0 until width) {
+        if (!area.row(v)) return
+        for (x in area.from(width) until area.to(width)) {
             if (m.at((x.toLong() * m.width / width).toInt(), my) == 255) { out[at + x] = original[x] or OPAQUE; continue }
             val a = m.sample((x + 0.5f) / width, v)
             if (a <= 0f) continue

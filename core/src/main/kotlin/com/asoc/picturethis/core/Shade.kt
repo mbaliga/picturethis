@@ -29,6 +29,7 @@ internal class Shade(private val scene: Scene, width: Int, height: Int, private 
     private val stars = scene.air.stars
     private val soft: List<Mask> = if (scene.shadowActive && subject != null) softened(subject) else emptyList()
     private val horizon = scene.ground.horizon
+    private val painted = subject?.bounds()
 
     /** Relative nearness used for haze and blur: 0 at and above the horizon, 1 at the bottom edge. */
     fun near(v: Float): Float =
@@ -67,7 +68,8 @@ internal class Shade(private val scene: Scene, width: Int, height: Int, private 
     fun row(y: Int, r: FloatArray, g: FloatArray, b: FloatArray, near: FloatArray?, sub: FloatArray) {
         val v = (y + 0.5f) / h
         val base = near(v)
-        if (subject != null) for (x in 0 until w) sub[x] = subject.sample((x + 0.5f) / w, v) else sub.fill(0f)
+        sub.fill(0f)
+        if (subject != null && painted != null && painted.row(v)) for (x in painted.from(w) until painted.to(w)) sub[x] = subject.sample((x + 0.5f) / w, v)
         if (near != null) for (x in 0 until w) near[x] = mix(base, footNear, sub[x])
         if (idle) return
 

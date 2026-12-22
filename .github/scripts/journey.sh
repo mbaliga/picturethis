@@ -6,7 +6,7 @@ bad=0
 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit 1
 adb logcat -c
-adb logcat -v time PT:I AndroidRuntime:E CameraX:W ImageCapture:D Camera2CapturePipeline:D TakePictureManager:D CaptureSession:W Camera2CameraImpl:W TestRunner:E '*:S' > /tmp/pt-log.txt &
+adb logcat -v time PT:I AndroidRuntime:E CameraX:W ImageCapture:D Camera2CapturePipeline:D TakePictureManager:D CaptureSession:W Camera2CameraImpl:W TestRunner:E ActivityManager:E ActivityTaskManager:W '*:S' > /tmp/pt-log.txt &
 
 run() { # class, extra args
   local class=$1; shift
