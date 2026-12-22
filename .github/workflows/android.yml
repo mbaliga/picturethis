@@ -1,12 +1,20 @@
-name: Android prototype
-on: [push, workflow_dispatch]
+name: Android
+on:
+  push:
+  workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,9 +30,22 @@ jobs:
         run: |
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Unit tests
+        run: gradle --no-daemon :core:test
       # bundleRelease proves the Google Play path on every push (unsigned here, no secrets); the signed build is release.yml.
-      - run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:bundleRelease
+      - name: Debug app, lint, release bundle
+        run: gradle --no-daemon :app:assembleDebug :app:lintDebug :app:bundleRelease
+      - name: Lint findings
+        if: always()
+        run: cat app/build/intermediates/lint_intermediates_text_report/debug/*/lint-results-debug.txt app/build/reports/lint-results-debug.txt 2>/dev/null | head -150 || true
+      - name: Permissions in the release bundle
+        run: |
+          set -euo pipefail
+          m=$(find app/build/intermediates/merged_manifests/release -name AndroidManifest.xml | head -1)
+          grep -o 'uses-permission android:name="[^"]*"' "$m" | sort -u
+          if grep -E 'uses-permission[^>]*(INTERNET|ACCESS_NETWORK_STATE|LOCATION|RECORD_AUDIO|READ_MEDIA)' "$m"; then echo "::error::a permission the app must not have"; exit 1; fi
+          ls -l app/build/outputs/bundle/release app/build/outputs/apk/debug
       - uses: actions/upload-artifact@v4
         with:
-          name: picturethis-prototype-apk
+          name: picturethis-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk

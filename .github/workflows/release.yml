@@ -63,7 +63,7 @@ jobs:
           echo "PICTURETHIS_KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
 
       - name: Build the release bundle
-        run: gradle --no-daemon :app:bundleRelease
+        run: gradle --no-daemon :core:test :app:bundleRelease
 
       - name: Verify the bundle is signed with the upload key
         run: |

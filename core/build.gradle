@@ -1,0 +1,7 @@
+// Scene model, commands, masks, rendering and project files. Plain Kotlin: no Android classes in here.
+plugins { id 'org.jetbrains.kotlin.jvm' }
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
+sourceSets { test { kotlin.srcDir '../testdata' } }
+dependencies { testImplementation 'junit:junit:4.13.2' }
+test { testLogging { events 'failed'; exceptionFormat 'full' } }
