@@ -87,8 +87,16 @@ class JourneyTest {
             // Protect a patch of the far shore and prove it in the saved file.
             hands.lens("Protect")
             hands.set("brush", 45)
-            hands.drag(0.16f to 0.42f, 0.36f to 0.42f)
+            hands.holding(0.16f to 0.42f, 0.36f to 0.42f) { hands.shot("14-loupe") }
             hands.shot("09-protect")
+
+            // The same things by finger: turn the ring, swipe to the next lens and back.
+            hands.lens("Glass"); hands.ring("strength")
+            hands.turn(-54f)
+            assertTrue(hands.reading(), hands.reading().toInt() in 57..65)
+            hands.tag("undo").performClick(); rule.waitForIdle(); assertEquals("42", hands.reading())
+            hands.swipe(-0.9f); rule.waitUntil(5_000) { hands.name().startsWith("Protect") }
+            hands.swipe(0.9f); rule.waitUntil(5_000) { hands.name().startsWith("Glass") }
 
             // Undo and redo.
             hands.lens("Glass"); hands.ring("strength")

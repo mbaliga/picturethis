@@ -67,7 +67,38 @@ class Hands(private val rule: ComposeTestRule) {
     /** Turns the mounted ring to a click through the same action TalkBack uses. */
     fun set(ring: String, click: Int) { ring(ring); tag("ring").performSemanticsAction(SemanticsActions.SetProgress) { it(click.toFloat()) }; rule.waitForIdle() }
 
+    fun name(): String = tag("ring").fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: ""
+
     fun reading(): String = tag("ring").fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription) ?: ""
+
+    /** Turns the ring with a finger: along the arc at the top, by [degrees] (negative turns it to the left). */
+    fun turn(degrees: Float) {
+        tag("ring").performTouchInput {
+            val r = width / 2f * 0.8f
+            fun at(a: Float) = Offset(center.x + r * kotlin.math.sin(a * 0.0174533f), center.y - r * kotlin.math.cos(a * 0.0174533f))
+            down(at(-degrees / 2)); for (k in 1..20) { moveTo(at(-degrees / 2 + degrees * k / 20f)); advanceEventTime(16) }; up()
+        }
+        rule.waitForIdle()
+    }
+
+    /** Swipes the glass sideways to swap lenses. */
+    fun swipe(dx: Float) {
+        tag("glass").performTouchInput { down(center); for (k in 1..10) { moveTo(center + Offset(dx * k / 10f * width, 0f)); advanceEventTime(16) }; up() }
+        rule.waitForIdle()
+    }
+
+    /** Holds a finger on the picture while [during] runs. */
+    fun holding(a: Pair<Float, Float>, b: Pair<Float, Float>, during: () -> Unit) {
+        val aspect = 0.75f
+        fun androidx.compose.ui.test.TouchInjectionScope.at(q: Pair<Float, Float>): Offset {
+            val w = minOf(width.toFloat(), height * aspect); val h = w / aspect
+            return Offset(center.x + (q.first - 0.5f) * w, center.y + (q.second - 0.5f) * h)
+        }
+        tag("photo").performTouchInput { down(at(a)); advanceEventTime(150); for (k in 1..8) { moveTo(at(a) + (at(b) - at(a)) * (k / 8f)); advanceEventTime(16) } }
+        rule.waitForIdle(); during()
+        tag("photo").performTouchInput { up() }
+        rule.waitForIdle()
+    }
 
     fun drag(vararg p: Pair<Float, Float>) {
         val aspect = 0.75f
