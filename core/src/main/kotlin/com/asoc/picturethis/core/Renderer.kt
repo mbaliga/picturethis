@@ -57,7 +57,7 @@ class Renderer(
         val lit = FloatArray(w * h * 3)
         val coc = FloatArray(w * h)
         val boost = scene.optics.sparkle
-        val far = FloatArray(h); val close = FloatArray(h)
+        val far = FloatArray(h) { Float.MAX_VALUE }; val close = FloatArray(h) { -Float.MAX_VALUE }
         Parallel.rows(h, cancel) { from, to ->
             val r = FloatArray(w); val g = FloatArray(w); val b = FloatArray(w); val n = FloatArray(w); val s = FloatArray(w); val k = FloatArray(w)
             for (y in from until to) {
@@ -82,9 +82,9 @@ class Renderer(
         val farMax = -(far.minOrNull() ?: 0f)
         val closeMax = close.maxOrNull() ?: 0f
         val outline = Aperture.outline(scene.optics.shape, scene.optics.turn, scene.optics.stretch)
-        if (farMax > SHARP) behind = layers(lit, coc, -1f, farMax, outline)
+        if (farMax > SHARP) behind = layers(lit, coc, FloatArray(h) { -close[it] }, FloatArray(h) { -far[it] }, -1f, farMax, outline)
         if (closeMax > SHARP) {
-            front = layers(lit, coc, 1f, closeMax, outline)
+            front = layers(lit, coc, far, close, 1f, closeMax, outline)
             fill = fill(lit, coc, closeMax)
         }
         behind?.let { p ->
@@ -100,9 +100,10 @@ class Renderer(
 
     /**
      * Splits one side of the focus into bands of similar blur, blurs each with its own opening and adds them up.
-     * A pixel is shared between its two nearest bands so that the bands never show.
+     * A pixel is shared between its two nearest bands so that the bands never show. [low] and [high] hold the range of
+     * blur on each row, so a band only spends time and memory on the rows it can touch.
      */
-    private fun layers(lit: FloatArray, coc: FloatArray, sign: Float, max: Float, outline: FloatArray): Plane {
+    private fun layers(lit: FloatArray, coc: FloatArray, low: FloatArray, high: FloatArray, sign: Float, max: Float, outline: FloatArray): Plane {
         val w = proxy.width; val h = proxy.height
         val radii = (if (reach < 8f) QUICK_BANDS else BANDS).map { it * max }.filter { it >= FIRST }.ifEmpty { listOf(maxOf(FIRST, max)) }
         val sum = Plane(w, h)
@@ -119,31 +120,29 @@ class Renderer(
                 else -> 1f - (c - rk) / (above - rk)
             }
             val f = maxOf(1, kotlin.math.ceil(rk / reach).toInt())
+            val used = (0 until h).filter { high[it] > below && (above == null || low[it] < above) }
+            if (used.isEmpty()) continue
+            val spans = Aperture.spans(outline, rk / f)
             val sw = (w + f - 1) / f; val sh = (h + f - 1) / f
-            val band = Plane(sw, sh)
-            val any = java.util.concurrent.atomic.AtomicBoolean()
-            Parallel.rows(sh, cancel) { from, to ->
-                var found = false
-                for (y in from until to) for (x in 0 until sw) {
+            val top = maxOf(0, used.first() / f - spans.reach); val bottom = minOf(sh, used.last() / f + 1 + spans.reach)
+            val band = Plane(sw, bottom - top)
+            Parallel.rows(bottom - top, cancel) { from, to ->
+                for (row in from until to) for (x in 0 until sw) {
+                    val y = row + top
                     var r = 0f; var g = 0f; var b = 0f; var a = 0f; var n = 0
                     for (j in y * f until minOf(h, (y + 1) * f)) for (i in x * f until minOf(w, (x + 1) * f)) {
                         val p = j * w + i
-                        val c = coc[p] * sign
                         n++
-                        val q = weight(c)
+                        val q = weight(coc[p] * sign)
                         if (q > 0f) { r += lit[p * 3] * q; g += lit[p * 3 + 1] * q; b += lit[p * 3 + 2] * q; a += q }
                     }
                     if (a > 0f) {
-                        found = true
-                        val o = (y * sw + x) * 4
+                        val o = (row * sw + x) * 4
                         band.v[o] = r / n; band.v[o + 1] = g / n; band.v[o + 2] = b / n; band.v[o + 3] = a / n
                     }
                 }
-                if (found) any.set(true)
             }
-            if (!any.get()) continue
-            val done = Blur.apply(band, Aperture.spans(outline, rk / f), cancel)
-            add(sum, done, f)
+            add(sum, Blur.apply(band, spans, cancel), f, top)
         }
         return sum
     }
@@ -176,17 +175,20 @@ class Renderer(
         return done
     }
 
-    private fun add(sum: Plane, band: Plane, f: Int) {
+    /** Adds [band], whose first row is row [top] of the reduced grid, to the full sum. */
+    private fun add(sum: Plane, band: Plane, f: Int, top: Int) {
         if (f == 1) {
-            Parallel.rows(sum.height, cancel) { from, to ->
-                for (i in from * sum.width * 4 until to * sum.width * 4) sum.v[i] += band.v[i]
+            Parallel.rows(band.height, cancel) { from, to ->
+                val shift = top * sum.width * 4
+                for (i in from * sum.width * 4 until to * sum.width * 4) sum.v[i + shift] += band.v[i]
             }
             return
         }
-        Parallel.rows(sum.height, cancel) { from, to ->
+        val first = maxOf(0, (top - 1) * f); val last = minOf(sum.height, (top + band.height + 1) * f)
+        Parallel.rows(last - first, cancel) { from, to ->
             val s = FloatArray(4)
-            for (y in from until to) for (x in 0 until sum.width) {
-                band.sample((x + 0.5f) / f - 0.5f, (y + 0.5f) / f - 0.5f, s)
+            for (y in from + first until to + first) for (x in 0 until sum.width) {
+                band.sample((x + 0.5f) / f - 0.5f, (y + 0.5f) / f - 0.5f - top, s)
                 val o = (y * sum.width + x) * 4
                 for (c in 0..3) sum.v[o + c] += s[c]
             }
