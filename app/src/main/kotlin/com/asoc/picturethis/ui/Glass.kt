@@ -67,7 +67,7 @@ fun DrawScope.opening(skin: Skin, s: Scene, c: Offset, r: Float, alpha: Float) {
     drawPath(hole, skin.ink.copy(alpha = 0.85f * alpha), style = Stroke(1.4.dp.toPx()))
 }
 
-fun bladeOf(skin: Skin) = if (skin.metal) Color(0xFF3A342F) else Color(0xFF1A1D1A)
+fun bladeOf(skin: Skin) = if (skin.metal) Color(0xFF3A342F) else Color(0xFF2A302B)
 
 private fun lightColor(s: Scene): Color {
     val w = s.light.warmth

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
@@ -105,9 +106,9 @@ private fun ProjectRow(e: Entry, onOpen: () -> Unit, onDelete: () -> Unit) {
             val n = e.project.history.past.size
             Say(if (n == 1) "1 step" else "$n steps", Modifier.padding(top = 10.dp), skin.soft, 14)
             Say(Formatter.formatShortFileSize(context, e.bytes), color = skin.soft, size = 14)
-            if (!sure) Do("delete", { sure = true }, Modifier.padding(top = 4.dp), label = "Delete this project") else {
+            if (!sure) Do("delete", { sure = true }, Modifier.padding(top = 4.dp).offset(x = (-11).dp), label = "Delete this project") else {
                 Say("Delete for good? Photos in your gallery stay.", Modifier.padding(top = 10.dp), size = 14)
-                Row { Do("delete", onDelete, strong = true, label = "Yes, delete it"); Do("keep", { sure = false }) }
+                Row(Modifier.offset(x = (-11).dp)) { Do("delete", onDelete, strong = true, label = "Yes, delete it"); Do("keep", { sure = false }) }
             }
         }
     }
@@ -126,7 +127,7 @@ fun SettingsScreen(app: AppModel) {
                 Choice("sound", listOf("on", "off"), if (prefs.sound) 0 else 1) { prefs.sound = it == 0; app.feel.tick(true) }
                 Choice("touch", listOf("on", "off"), if (prefs.haptics) 0 else 1) { prefs.haptics = it == 0; app.feel.tick(true) }
                 Choice("hand", listOf("right", "left"), if (prefs.leftHanded) 1 else 0) { prefs.leftHanded = it == 1 }
-                Row(Modifier.padding(top = 18.dp)) {
+                Row(Modifier.padding(top = 18.dp).offset(x = (-11).dp)) {
                     Do("about", { page = "about" }, Modifier, size = 16)
                     Do("privacy", { page = "privacy" }, size = 16)
                 }

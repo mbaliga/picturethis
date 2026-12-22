@@ -41,6 +41,8 @@ class AppModel(app: Application, private val memory: SavedStateHandle) : Android
     var opening by mutableStateOf(false)
         private set
     var notice by mutableStateOf<String?>(null)
+    /** Set while the viewfinder is up, so the volume keys can take the photo. */
+    var onShutterKey: (() -> Unit)? = null
 
     init {
         viewModelScope.launch(Dispatchers.IO) {

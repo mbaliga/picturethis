@@ -56,8 +56,10 @@ class JourneyTest {
             // Subject: strokes along the drawn cat, held at its edge.
             hands.lens("Subject")
             hands.set("edge", 62); hands.set("brush", 34); hands.ring("brush")
-            hands.drag(0.576f to 0.61f, 0.576f to 0.66f, 0.60f to 0.72f, 0.61f to 0.78f, 0.57f to 0.78f)
-            hands.drag(0.64f to 0.75f, 0.62f to 0.77f)
+            hands.drag(0.576f to 0.60f, 0.560f to 0.62f, 0.592f to 0.62f, 0.576f to 0.66f, 0.572f to 0.72f, 0.60f to 0.70f, 0.63f to 0.74f, 0.60f to 0.78f, 0.55f to 0.79f)
+            hands.drag(0.65f to 0.76f, 0.63f to 0.78f, 0.59f to 0.76f)
+            hands.set("brush", 12); hands.ring("brush")
+            hands.drag(0.66f to 0.795f, 0.71f to 0.785f, 0.75f to 0.765f, 0.78f to 0.742f)
             hands.shot("04-subject")
 
             hands.lens("Shadow")

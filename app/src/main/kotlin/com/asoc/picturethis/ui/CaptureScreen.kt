@@ -29,9 +29,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +40,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -137,6 +138,9 @@ fun CaptureScreen(app: AppModel) {
         }
     }
 
+    val shutter by rememberUpdatedState(::press)
+    DisposableEffect(ready) { if (ready) app.onShutterKey = { shutter() }; onDispose { app.onShutterKey = null } }
+
     val open by animateFloatAsState(if (!allowed) 0.03f else if (desk.taking) 0.05f else if (ready) 0.62f else 0.16f, tween(if (desk.taking) 70 else 420), label = "iris")
 
     val rack: @Composable (Modifier, androidx.compose.ui.unit.Dp) -> Unit = { m, d ->
@@ -186,7 +190,7 @@ fun CaptureScreen(app: AppModel) {
                         { if (ring.value < ring.scale.steps - 1) { feel.tick(true); ring.turn(ring.value + 1) } else feel.stop() }, ring.name,
                     )
                 } else Box(Modifier.height(8.dp))
-                Box(Modifier.fillMaxWidth().height(d * 0.86f), Alignment.TopCenter) { rack(Modifier.requiredHeight(d).align(Alignment.TopCenter), d) }
+                Box(Modifier.fillMaxWidth().height(d * 0.95f), Alignment.TopCenter) { rack(Modifier.wrapContentHeight(Alignment.Top, unbounded = true), d) }
                 val flip = prefs.leftHanded
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                     val last: @Composable () -> Unit = { LastShot(app) }
@@ -248,7 +252,7 @@ private fun Finder(app: AppModel, allowed: Boolean, refused: Boolean, modifier: 
         if (!allowed) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 40.dp).align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 Say(if (refused) "The camera is off for this app." else "Tap the lens to open the camera.", size = 17, align = TextAlign.Center)
-                Say(if (refused) "Tap the lens to allow it in settings, or" else "Or", Modifier.padding(top = 10.dp), skin.soft, 14, align = TextAlign.Center)
+                Say(if (refused) "Tap the lens to allow it in settings, or" else "or", Modifier.padding(top = 10.dp), skin.soft, 14, align = TextAlign.Center)
                 Do("import a photo", import, strong = true, size = 15)
             }
             return@Box

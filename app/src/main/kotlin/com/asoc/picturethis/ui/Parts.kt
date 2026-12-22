@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * A row of plain words. The chosen one is brighter, heavier and has a short tick under it, so it never depends on
@@ -75,7 +76,7 @@ fun Word(text: String, chosen: Boolean, onTap: () -> Unit, modifier: Modifier = 
             .testTag(tag).semantics(mergeDescendants = true) { contentDescription = label }
             .drawBehind {
                 if (mark > 0f) {
-                    val y = this.size.height / 2f + size.dp.toPx() * 0.98f
+                    val y = this.size.height / 2f + size.sp.toPx() * 1.0f
                     drawLine(skin.accent.copy(alpha = mark), Offset(center.x - 5.dp.toPx() * mark, y), Offset(center.x + 5.dp.toPx() * mark, y), 2.dp.toPx(), StrokeCap.Round)
                 }
             }.padding(horizontal = 11.dp),

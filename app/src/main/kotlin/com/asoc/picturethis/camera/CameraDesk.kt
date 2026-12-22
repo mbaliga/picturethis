@@ -376,6 +376,7 @@ class CameraDesk(private val context: Context) {
         still.takePicture(out, main, object : ImageCapture.OnImageSavedCallback {
             override fun onImageSaved(r: ImageCapture.OutputFileResults) { taking = false; done(r.savedUri, if (r.savedUri == null) "The photo was not saved." else null) }
             override fun onError(e: ImageCaptureException) {
+                android.util.Log.w("PT", "capture failed, code ${e.imageCaptureError}", e)
                 taking = false
                 done(null, when (e.imageCaptureError) {
                     ImageCapture.ERROR_FILE_IO -> "The photo was not saved. Check free space."

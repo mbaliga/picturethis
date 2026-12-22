@@ -23,9 +23,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -105,7 +106,7 @@ fun SceneScreen(app: AppModel, model: SceneModel) {
             val note = model.notice ?: hint(model)?.first
             if (note != null && finger == null && !compare) {
                 val go = hint(model)?.second
-                Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).background(skin.ground.copy(alpha = 0.66f))) {
+                Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)))).padding(top = 28.dp, bottom = 4.dp), Alignment.Center) {
                     if (model.notice == null && go != null) Do(note, { feel.swap(); model.choose(go) }, size = 13) else Say(note, Modifier.padding(horizontal = 14.dp, vertical = 8.dp).testTag("note"), size = 13, align = TextAlign.Center)
                 }
             }
@@ -130,11 +131,11 @@ fun SceneScreen(app: AppModel, model: SceneModel) {
                     Word(if (model.erasing) "erase" else "paint", true, { model.erasing = !model.erasing; feel.tick(false) }, size = 13, tag = "erase", label = if (model.erasing) "Erasing. Tap to paint" else "Painting. Tap to erase")
                 }
             }
-            Box(Modifier.fillMaxWidth().height(d * 0.84f), Alignment.TopCenter) {
+            Box(Modifier.fillMaxWidth().height(d * 0.93f), Alignment.TopCenter) {
                 val picture = model.picture
                 Rack(
                     Lens.entries.size, lens.ordinal, { model.choose(Lens.entries[it]) }, { Lens.entries[it].title }, ring.scale, ring.name, value,
-                    { model.turn(it) }, { model.settle() }, glassLabel(model), { tapGlass(model, feel) }, d, Modifier.requiredHeight(d).align(Alignment.TopCenter),
+                    { model.turn(it) }, { model.settle() }, glassLabel(model), { tapGlass(model, feel) }, d, Modifier.wrapContentHeight(Alignment.Top, unbounded = true),
                     glassEnabled = !model.project.readOnly,
                 ) { i, c, r, a ->
                     val s = model.bench.scene
@@ -392,8 +393,8 @@ private fun DrawScope.ground(skin: Skin, r: Rect, y: Float, horizon: Boolean) {
 fun BoxScope.Sheet(onClose: () -> Unit, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     val skin = LocalSkin.current
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).pointerInput(Unit) { detectTapGestures { onClose() } })
-    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(skin.ground).pointerInput(Unit) { detectTapGestures { } }) {
-        Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 26.dp), content = content)
+    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, 0.17f to skin.ground.copy(alpha = 0.93f), 0.24f to skin.ground)).pointerInput(Unit) { detectTapGestures { } }) {
+        Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(start = 28.dp, end = 28.dp, top = 84.dp, bottom = 22.dp), content = content)
     }
 }
 

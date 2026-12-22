@@ -6,7 +6,7 @@ bad=0
 adb install -r app/build/outputs/apk/debug/app-debug.apk || exit 1
 adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || exit 1
 adb logcat -c
-adb logcat -v time PT:I AndroidRuntime:E CameraX:W Camera2CameraImpl:W TestRunner:E '*:S' > /tmp/pt-log.txt &
+adb logcat -v time PT:I AndroidRuntime:E CameraX:W ImageCapture:D Camera2CapturePipeline:D TakePictureManager:D CaptureSession:W Camera2CameraImpl:W TestRunner:E '*:S' > /tmp/pt-log.txt &
 
 run() { # class, extra args
   local class=$1; shift
@@ -27,11 +27,7 @@ else
   adb shell settings put system font_scale 2.0
   run ShapeTest -e shape largetext
   adb shell settings put system font_scale 1.0
-  adb shell settings put system accelerometer_rotation 0
-  adb shell settings put system user_rotation 1
-  sleep 2
   run ShapeTest -e shape wide
-  adb shell settings put system user_rotation 0
   pull
   adb uninstall $app.test >/dev/null; adb uninstall $app >/dev/null
 

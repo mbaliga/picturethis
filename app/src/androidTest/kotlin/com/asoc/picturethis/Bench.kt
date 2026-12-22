@@ -49,7 +49,7 @@ class Hands(private val rule: ComposeTestRule) {
 
     fun shot(name: String) {
         rule.waitForIdle()
-        Thread.sleep(900)
+        Thread.sleep(2600)
         android.util.Log.i("PT", "shot $name")
         val b = instrumentation.uiAutomation.takeScreenshot()?.copy(Bitmap.Config.ARGB_8888, false) ?: return
         val k = 430f / minOf(b.width, b.height)

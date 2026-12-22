@@ -86,6 +86,7 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
     private val saving = Mutex()
     @Volatile private var busy: Cancel? = null
     @Volatile private var touching = false
+    @Volatile private var stale = false
     @Volatile private var quickSide = 520
     private var exporting: Cancel? = null
     private var jobs: List<Job> = emptyList()
@@ -127,20 +128,27 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
 
     private suspend fun drawLoop() {
         for (x in wake) {
+            stale = false
             val s = sources ?: continue
-            val moving = touching
-            if (moving) {
+            // A quick version at once, then the fine one when the finger is up and nothing newer is waiting.
+            run {
                 val t = System.nanoTime()
                 if (s.quick.maxSide != quickSide) sources = Sources(s.full, FrameSource(s.full).reduced(quickSide), s.guide)
-                draw(sources!!.quick, 6f, null)
+                val small = maxOf(s.quick.maxSide, 1) < s.full.maxSide
+                if (small || touching) draw(sources!!.quick, 6f, null)
                 // Keep up with the finger: give up detail before giving up speed.
                 val ms = (System.nanoTime() - t) / 1_000_000
-                quickSide = when { ms > 75 -> maxOf(260, quickSide - 60); ms < 28 -> minOf(640, quickSide + 40); else -> quickSide }
-            } else {
+                if (small) quickSide = when { ms > 75 -> maxOf(260, quickSide - 60); ms < 28 -> minOf(640, quickSide + 40); else -> quickSide }
+            }
+            if (!touching) {
+                delay(60)
+                if (stale) continue
+                val t = System.nanoTime()
                 val c = Cancel(); busy = c
                 draw(s.full, 12f, c)
                 busy = null
-                refreshOverlay()
+                if (BuildConfig.DEBUG) android.util.Log.i("PT", "fine ${(System.nanoTime() - t) / 1_000_000} ms, quick at $quickSide px")
+                if (!c.stopped) { refreshOverlay(); scope.launch(Dispatchers.IO) { saving.withLock { try { saveThumb(); saved() } catch (_: Exception) { } } } }
             }
         }
     }
@@ -159,7 +167,7 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
         }
     }
 
-    private fun redraw() { busy?.stop(); wake.trySend(Unit) }
+    private fun redraw() { stale = true; busy?.stop(); wake.trySend(Unit) }
 
     // Rings
 
@@ -230,6 +238,7 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
     fun dab(kind: Paint, from: Offset, to: Offset, zoom: Float) {
         if (project.readOnly) return
         touching = true
+        if (kind == Paint.SUBJECT) hasSubject = true else hasProtect = true
         // Zooming in makes the brush finer on the picture, the same size under the finger.
         waitingStrokes.incrementAndGet()
         strokes.trySend(Stroke.Dab(kind, from, to, brushRadius / zoom, if (kind == Paint.SUBJECT) bench.tools.hold else 0f, erasing))
@@ -331,7 +340,7 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
             saving.withLock {
                 try {
                     // Only the newest state is worth writing.
-                    if (p.history.revision == project.history.revision) { store.save(p); saveThumb() }
+                    if (p.history.revision == project.history.revision) store.save(p)
                     saved()
                 } catch (e: Exception) {
                     withContext(Dispatchers.Main) { notice = "Not saved: ${e.message ?: "storage problem"}. Free some space and try again." }
@@ -340,12 +349,15 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
         }
     }
 
-    private suspend fun saveThumb() {
-        delay(250)
+    private fun saveThumb() {
+        if (project.history.revision == 0 && project.history.past.isEmpty() && thumbed) return
+        thumbed = true
         val p = picture ?: return
         val b = Pictures.bitmap(FrameSource(Frame(p.width, p.height).also { f -> p.readPixels(f.argb) }).reduced(480))
         store.saveThumb(project.id, Pictures.jpeg(b, 86))
     }
+
+    private var thumbed = false
 
     suspend fun flush() = withContext(NonCancellable) { saving.withLock { } }
 

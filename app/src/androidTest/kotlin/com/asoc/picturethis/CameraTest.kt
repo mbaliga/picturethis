@@ -31,9 +31,9 @@ class CameraTest {
             hands.tag("word-grid").performClick()
             hands.shot("32-capture-focus")
             hands.tag("glass").performClick()
-            rule.waitUntil(40_000) {
+            try { rule.waitUntil(40_000) {
                 rule.onNodeWithTagSafe("last")?.config?.getOrNull(SemanticsProperties.ContentDescription)?.any { it.startsWith("Edit") } == true
-            }
+            } } catch (t: Throwable) { hands.shot("39-failed"); throw t }
             hands.shot("33-taken")
             // Leaving and returning must give the camera back and take it again.
             app.moveToState(androidx.lifecycle.Lifecycle.State.CREATED); Thread.sleep(800)

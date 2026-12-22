@@ -25,9 +25,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: journey, api: 34, lens: none }
-          - { part: camera, api: 34, lens: virtualscene }
-          - { part: camera, api: 31, lens: emulated }
+          - { part: journey, api: 34, lens: none, front: none }
+          - { part: camera, api: 34, lens: virtualscene, front: emulated }
+          - { part: camera, api: 31, lens: emulated, front: emulated }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -57,7 +57,7 @@ jobs:
           ram-size: 4096M
           heap-size: 512M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back ${{ matrix.lens }} -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back ${{ matrix.lens }} -camera-front ${{ matrix.front }}
           script: bash .github/scripts/journey.sh ${{ matrix.part }}
       - name: Pictures
         if: always()
