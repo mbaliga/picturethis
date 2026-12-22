@@ -49,7 +49,8 @@ class Hands(private val rule: ComposeTestRule) {
 
     fun shot(name: String) {
         rule.waitForIdle()
-        Thread.sleep(2600)
+        // The test holds the screen's clock, so a drawing finished during the wait only shows after another nudge.
+        Thread.sleep(2600); rule.waitForIdle(); Thread.sleep(300)
         android.util.Log.i("PT", "shot $name")
         val b = instrumentation.uiAutomation.takeScreenshot()?.copy(Bitmap.Config.ARGB_8888, false) ?: return
         val k = 430f / minOf(b.width, b.height)
