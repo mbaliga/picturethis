@@ -1,0 +1,4 @@
+First version.
+Camera with the manual controls your phone supports.
+Seven lenses for editing: light, focus, subject, shadow, air, glass and protect.
+PNG and JPEG export. Works offline.

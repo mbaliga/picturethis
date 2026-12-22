@@ -1,0 +1,33 @@
+Picture This is a camera, and a set of lenses for the photo you just took.
+
+Every control is a lens. Turn its ring to change a value. Swipe the glass to swap it for the next one.
+
+CAMERA
+Exposure, focus, shutter speed, ISO and white balance, on whichever of these your phone's camera reports. Lens switch, pinch zoom, timer, grid, level, exposure lock. What your phone can't do is not shown.
+
+LIGHT
+Put a moon or a sun in the sky and drag it. Set its size, phase and warmth.
+
+FOCUS
+Move the focus after the shot and open the lens. Lamps in the distance turn into round, six-sided, heart or star shaped bokeh.
+
+SUBJECT
+Paint the thing that stands on its own. It keeps its own focus and hides the moon behind it.
+
+SHADOW
+Mark the horizon and where the subject touches the ground. Its shadow falls away from the light and moves as you move the light.
+
+AIR
+Take the hour from golden to night. Add haze and stars.
+
+GLASS
+Seven tints, with exposure, contrast, vignette and grain.
+
+PROTECT
+Paint what must not change. Those pixels are copied from your original after every other step. Save as PNG and the app reads the file back to check that every protected pixel is equal.
+
+YOUR PHOTOS STAY YOURS
+The app has no internet permission. No account, no ads, no tracking. Your original is always kept, every step can be undone, and projects are saved as you go.
+
+GOOD TO KNOW
+Light, shadow and blur come from the lines and areas you mark, so they are approximate. There is no AI model in the app and it does not guess what is in your photo. Photos over 25 megapixels are edited and exported at half their width and height.

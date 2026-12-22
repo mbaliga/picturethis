@@ -1,14 +1,43 @@
-# PictureThis
+# Picture This
 
-Android-first camera and interactive photographic scene editor: manual capture, guided multi-image photography, GUI-driven augmentation, virtual optics, movable lights, and persistent protection.
+An Android camera, and a set of lenses for the photo you just took. Turn a lens's ring to change a value, swipe its glass to swap it for the next. It works offline, always keeps the original, and has no prompt box and no AI model.
 
-- [Product and engineering specification](docs/SPEC.md)
-- [Codex execution plan](docs/EXECUTION_PLAN.md)
-- [Prototype instructions and honest limits](docs/PROTOTYPE.md)
-- [Implementation status](docs/STATUS.md)
+## What it does
 
-The supplied Android app is **PictureThis Lab**, an offline interaction prototype. It imports images, simulates scene controls and optics, supports exact painted protection, and exports previews. It does not contain an AI model or production camera pipeline. Both OLED and skeuomorphic themes are included.
+- **Camera.** Exposure, focus, shutter speed, ISO, white balance, lens switch, zoom, flash, timer, grid, level and exposure lock. Only what the phone's camera reports is shown.
+- **Light.** A moon or sun you drag across the picture.
+- **Focus.** Refocus and open the lens after the shot, with round, six-sided, heart or star shaped bokeh.
+- **Subject.** Paint what stands on its own. It holds its own focus, hides the moon and casts the shadow.
+- **Shadow.** Set the horizon and the foot line; the subject's shadow falls away from the light.
+- **Air and Glass.** Hour of day, haze and stars; tints, exposure, contrast, vignette and grain.
+- **Protect.** Painted pixels are copied from the original last. PNG export reads the saved file back and compares them.
+- **Projects.** Saved as you go, with undo that survives closing the app.
 
-Build with Java 17 and Gradle 8.11.1: `gradle --no-daemon :app:assembleDebug :app:lintDebug`. GitHub Actions also builds the APK. Source begins in `app/src/main/assets/index.html` and `app/src/main/java/com/picturethis/prototype/MainActivity.java`.
+Light, shadow and blur are drawn from the lines and areas you mark. They are approximate.
 
-Production architecture and acceptance criteria are in the specification. Keep the prototype as an interaction reference; build the native camera and scene engine through the execution plan.
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `core/` | Scene model, history, masks, rendering, project files. Plain Kotlin, unit tested, no Android classes |
+| `app/` | The app: Jetpack Compose and CameraX |
+| `testdata/` | A drawn test scene. No photographs |
+| `docs/SPEC.md`, `docs/EXECUTION_PLAN.md` | The product specification and its plan |
+| `docs/STATUS.md` | What is built, tested and missing |
+| `docs/DEVICE_CHECKS.md` | What still needs a real phone |
+| `docs/PRIVACY.md`, `docs/PLAY_DATA_SAFETY.md`, `fastlane/metadata/` | Store material |
+
+## Build
+
+Java 17, Gradle 8.11.1, Android SDK platform 36.
+
+```
+gradle :core:test
+gradle :app:assembleDebug :app:lintDebug
+```
+
+The signed Play bundle is built by hand: Actions, Release AAB, Run workflow. The secrets it needs are listed at the top of `.github/workflows/release.yml`.
+
+## Licence
+
+Source-available, free for noncommercial use under the [PolyForm Noncommercial License 1.0.0](LICENSE) (SPDX: `PolyForm-Noncommercial-1.0.0`). Copyright 2026 Madhav Baliga. For commercial use, contact the copyright holder.
