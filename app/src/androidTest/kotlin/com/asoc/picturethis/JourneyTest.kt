@@ -154,6 +154,6 @@ class JourneyTest {
                 hands.await("do-settings"); hands.tag("do-settings").performClick()
                 hands.shot("23-metal-settings")
             }
-        } finally { Prefs(context).metal = false }
+        } finally { Prefs(context).metal = false; Thread.sleep(500) }
     }
 }

@@ -39,5 +39,6 @@ else
   adb shell pidof $app || { echo "::error::the release build is not running"; bad=1; }
   if timeout 20 adb logcat -d -b crash | grep -A 20 "$app"; then bad=1; fi
 fi
+echo "== drawing times (emulator, software graphics)"; grep -oE "fine [0-9]+ ms.*" /tmp/pt-log.txt | tail -n 30
 if [ $bad = 1 ]; then echo "== log"; tail -n 120 /tmp/pt-log.txt; fi
 exit $bad

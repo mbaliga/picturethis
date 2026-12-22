@@ -119,8 +119,8 @@ fun SettingsScreen(app: AppModel) {
     val skin = LocalSkin.current
     val prefs = app.prefs
     var page by remember { mutableStateOf<String?>(null) }
-    Box(Modifier.fillMaxSize().ground(skin).safeDrawingPadding()) {
-        Column(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().ground(skin)) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
             Head("Settings", { app.back() })
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 14.dp), Arrangement.spacedBy(20.dp)) {
                 Choice("surface", listOf("OLED", "metal"), if (prefs.metal) 1 else 0) { prefs.metal = it == 1 }

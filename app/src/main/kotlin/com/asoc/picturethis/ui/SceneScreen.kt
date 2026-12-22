@@ -17,14 +17,19 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -151,7 +156,7 @@ fun SceneScreen(app: AppModel, model: SceneModel) {
                         Lens.SUBJECT -> brushGlass(skin, model.bench.tools.brush, false, picture, c, r, a)
                         Lens.SHADOW -> shadowGlass(skin, s, c, r, a)
                         Lens.AIR -> airGlass(s, c, r, a)
-                        Lens.GLASS -> tintGlass(s, picture, c, r, a)
+                        Lens.GLASS -> tintGlass(s, model.original, c, r, a)
                         Lens.PROTECT -> brushGlass(skin, model.bench.tools.brush, true, picture, c, r, a)
                     }
                 }
@@ -160,7 +165,8 @@ fun SceneScreen(app: AppModel, model: SceneModel) {
         }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().ground(skin).safeDrawingPadding()) {
+    Box(Modifier.fillMaxSize().ground(skin)) {
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         if (maxWidth <= maxHeight) {
             val d = minOf(maxWidth * 0.58f, maxHeight * 0.265f).coerceIn(140.dp, 290.dp)
             Column(Modifier.fillMaxSize()) { top(); photo(Modifier.fillMaxWidth().weight(1f)); controls(d) }
@@ -174,6 +180,7 @@ fun SceneScreen(app: AppModel, model: SceneModel) {
                 if (!app.prefs.leftHanded) a()
             }
         }
+    }
         if (about) Sheet({ about = false }) {
             Say(model.lens.title, size = 24, weight = FontWeight.Medium)
             Say(model.lens.about, Modifier.padding(top = 12.dp), size = 16)
@@ -394,7 +401,7 @@ fun BoxScope.Sheet(onClose: () -> Unit, content: @Composable androidx.compose.fo
     val skin = LocalSkin.current
     Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).pointerInput(Unit) { detectTapGestures { onClose() } })
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(0f to Color.Transparent, 0.17f to skin.ground.copy(alpha = 0.93f), 0.24f to skin.ground)).pointerInput(Unit) { detectTapGestures { } }) {
-        Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(start = 28.dp, end = 28.dp, top = 84.dp, bottom = 22.dp), content = content)
+        Column(Modifier.fillMaxWidth().heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(start = 28.dp, end = 28.dp, top = 84.dp, bottom = 22.dp).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)), content = content)
     }
 }
 

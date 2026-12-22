@@ -15,9 +15,9 @@ class ShapeTest {
 
     @Test fun everyControlIsStillReachable() {
         val name = androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("shape", "plain")
-        if (name == "wide") androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().uiAutomation.setRotation(android.app.UiAutomation.ROTATION_FREEZE_90)
         hands.launchWith(hands.drawnPhoto(900, 1200)).use {
             hands.await("photo"); Thread.sleep(1200)
+            if (name == "wide") { it.onActivity { a -> a.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }; Thread.sleep(2500); hands.await("photo") }
             for (lens in listOf("Focus", "Protect", "Light")) hands.lens(lens)
             hands.tag("glass").performClick(); hands.set("strength", 60)
             hands.shot("40-$name-scene")

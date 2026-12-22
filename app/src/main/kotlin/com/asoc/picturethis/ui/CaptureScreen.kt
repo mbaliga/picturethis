@@ -138,7 +138,7 @@ fun CaptureScreen(app: AppModel) {
         }
     }
 
-    val shutter by rememberUpdatedState(::press)
+    val shutter by rememberUpdatedState({ press() })
     DisposableEffect(ready) { if (ready) app.onShutterKey = { shutter() }; onDispose { app.onShutterKey = null } }
 
     val open by animateFloatAsState(if (!allowed) 0.03f else if (desk.taking) 0.05f else if (ready) 0.62f else 0.16f, tween(if (desk.taking) 70 else 420), label = "iris")
@@ -151,7 +151,7 @@ fun CaptureScreen(app: AppModel) {
             lensName = { lenses.getOrNull(it)?.label?.let { l -> if (l.all(Char::isDigit)) "$l mm" else l } ?: "Camera" },
             scale = ring?.scale ?: Idle, ringName = ring?.name ?: "", value = ring?.value ?: 0, onTurn = { ring?.turn?.invoke(it) }, onTurnEnd = {},
             glassLabel = when { !allowed && refused -> "Allow the camera in settings"; !allowed -> "Open the camera"; desk.status is CameraStatus.Trouble -> "Try the camera again"; waiting != null -> "Stop the timer"; else -> "Take a photo" },
-            onGlass = ::press, diameter = d, modifier = m,
+            onGlass = { press() }, diameter = d, modifier = m,
         ) { i, c, r, a ->
             val here = lenses.isEmpty() || i == desk.lens
             if (here) {
@@ -206,7 +206,14 @@ fun CaptureScreen(app: AppModel) {
             val d = minOf(maxWidth * 0.60f, maxHeight * 0.285f).coerceIn(150.dp, 300.dp)
             Column(Modifier.fillMaxSize()) { top(); view(Modifier.fillMaxWidth().aspectRatio(3f / 4f)) }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                Canvas(Modifier.matchParentSize()) { drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.16f to skin.ground.copy(alpha = 0.72f), 0.34f to skin.ground.copy(alpha = 0.94f), 1f to skin.ground)) }
+                Canvas(Modifier.matchParentSize()) { 
+                    // The viewfinder can run behind the controls on shorter screens, so the shade starts above them.
+                    val up = 64.dp.toPx(); val h = size.height + up
+                    drawRect(
+                        Brush.verticalGradient(0f to Color.Transparent, up / h to skin.ground.copy(alpha = 0.70f), (up + 40.dp.toPx()) / h to skin.ground.copy(alpha = 0.88f), 0.5f to skin.ground, startY = -up, endY = size.height),
+                        Offset(0f, -up), androidx.compose.ui.geometry.Size(size.width, h),
+                    )
+                 }
                 controls(d)
             }
         } else {
