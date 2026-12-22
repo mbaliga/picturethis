@@ -138,6 +138,7 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
                 if (small || touching) draw(sources!!.quick, 6f, null)
                 // Keep up with the finger: give up detail before giving up speed.
                 val ms = (System.nanoTime() - t) / 1_000_000
+                if (BuildConfig.DEBUG) android.util.Log.i("PT", "quick $ms ms at ${sources!!.quick.maxSide} px")
                 if (small) quickSide = when { ms > 75 -> maxOf(260, quickSide - 60); ms < 28 -> minOf(640, quickSide + 40); else -> quickSide }
             }
             if (!touching) {

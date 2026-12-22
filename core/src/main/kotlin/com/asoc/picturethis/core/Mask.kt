@@ -21,12 +21,35 @@ import kotlin.math.sqrt
 class Mask(val width: Int, val height: Int, val data: ByteArray = ByteArray(width * height)) {
     init { require(width > 0 && height > 0 && data.size == width * height) { "bad mask size" } }
 
+    /** Goes up with every dab, so anything worked out from the mask knows when it is out of date. */
+    @Volatile internal var version = 0
+        private set
+    private var boundsAt = -1
+    private var boundsNow: Bounds? = null
+    private var softAt = -1
+    private var softNow: List<Mask> = emptyList()
+
+    /** Result of [make], kept until the mask changes. Drawing asks for this on every frame. */
+    @Synchronized
+    internal fun softened(make: (Mask) -> List<Mask>): List<Mask> {
+        val v = version
+        if (softAt != v) { softNow = make(this); softAt = v }
+        return softNow
+    }
+
+    /** The painted rectangle, one cell wider on each side so smooth edges are inside it. Null when empty. */
+    @Synchronized
+    fun bounds(): Bounds? {
+        val v = version
+        if (boundsAt != v) { boundsNow = measure(); boundsAt = v }
+        return boundsNow
+    }
+
     fun copy() = Mask(width, height, data.copyOf())
     val isEmpty: Boolean get() = data.all { it.toInt() == 0 }
     fun at(x: Int, y: Int): Int = data[y * width + x].toInt() and 255
 
-    /** The painted rectangle in cells, one cell wider on each side so smooth edges are inside it. Null when empty. */
-    fun bounds(): Bounds? {
+    private fun measure(): Bounds? {
         var x0 = width; var x1 = -1; var y0 = height; var y1 = -1
         for (y in 0 until height) {
             val row = y * width
@@ -100,6 +123,7 @@ class Mask(val width: Int, val height: Int, val data: ByteArray = ByteArray(widt
             val v = (w * 255f + 0.5f).toInt()
             data[i] = (if (erase) minOf(old, 255 - v) else maxOf(old, v)).toByte()
         }
+        version++
     }
 
     /** A straight run of dabs. Positions are in cells. */

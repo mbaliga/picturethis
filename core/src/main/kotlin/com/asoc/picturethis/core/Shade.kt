@@ -27,7 +27,7 @@ internal class Shade(private val scene: Scene, width: Int, height: Int, private 
     private val haze = scene.air.haze
     private val hazeColor = FloatArray(3) { (0.12f + (air?.get(it) ?: 0.5f) * 1.05f) * mix(1f, hour[it], 0.85f) }
     private val stars = scene.air.stars
-    private val soft: List<Mask> = if (scene.shadowActive && subject != null) softened(subject) else emptyList()
+    private val soft: List<Mask> = if (scene.shadowActive && subject != null) subject.softened(::softened) else emptyList()
     private val horizon = scene.ground.horizon
     private val painted = subject?.bounds()
 

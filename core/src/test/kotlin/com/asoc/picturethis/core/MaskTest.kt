@@ -47,6 +47,15 @@ class MaskTest {
         assertEquals(null, Mask(4, 4).bounds())
     }
 
+    @Test fun `bounds follow the brush`() {
+        val m = Mask(100, 100).apply { dab(20f, 20f, 5f, false) }
+        val before = m.bounds()!!
+        m.dab(80f, 80f, 5f, false)
+        assertTrue(m.bounds()!!.right > before.right + 0.5f)
+        m.dab(50f, 50f, 90f, true)
+        assertEquals(null, m.bounds())
+    }
+
     @Test fun `painting past the border is harmless`() {
         Mask(20, 20).apply { dab(-30f, 5f, 8f, false); stroke(-5f, -5f, 40f, 40f, 6f, false); dab(19.9f, 19.9f, 3f, true) }
     }
