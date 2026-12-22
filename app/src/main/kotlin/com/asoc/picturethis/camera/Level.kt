@@ -35,12 +35,14 @@ fun rememberTilt(on: Boolean): State<Float?> {
                 first = false
                 x += (e.values[0] - x) * k; y += (e.values[1] - y) * k; z += (e.values[2] - z) * k
                 val flat = hypot(x, y)
-                tilt.value = if (flat < abs(z) * 0.35f) null else {
+                val next = if (flat < abs(z) * 0.35f) null else {
                     val a = atan2(x, y) * 180f / PI.toFloat()
                     // Measured from the nearest upright position, so it works held either way.
                     val near = Math.round(a / 90f) * 90f
-                    a - near
+                    // Steps of a fifth of a degree: finer than the line can show, and still when the phone is still.
+                    Math.round((a - near) * 5f) / 5f
                 }
+                if (next != tilt.value) tilt.value = next
             }
         }
         manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_UI)

@@ -36,7 +36,7 @@ class Hands(private val rule: ComposeTestRule) {
             put(MediaStore.Images.Media.MIME_TYPE, if (format == Bitmap.CompressFormat.PNG) "image/png" else "image/jpeg")
         }
         val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v)!!
-        context.contentResolver.openOutputStream(uri)!!.use { b.compress(format, 95, it) }
+        context.contentResolver.openOutputStream(uri)!!.use { b.compress(format, if (folder.endsWith("shots")) 80 else 95, it) }
         return uri
     }
 
@@ -50,8 +50,10 @@ class Hands(private val rule: ComposeTestRule) {
     fun shot(name: String) {
         rule.waitForIdle()
         Thread.sleep(900)
-        val b = instrumentation.uiAutomation.takeScreenshot() ?: return
-        put(name, "Pictures/shots", b.copy(Bitmap.Config.ARGB_8888, false), Bitmap.CompressFormat.PNG)
+        android.util.Log.i("PT", "shot $name")
+        val b = instrumentation.uiAutomation.takeScreenshot()?.copy(Bitmap.Config.ARGB_8888, false) ?: return
+        val k = 430f / minOf(b.width, b.height)
+        put(name, "Pictures/shots", Bitmap.createScaledBitmap(b, (b.width * k).toInt(), (b.height * k).toInt(), true), Bitmap.CompressFormat.JPEG)
     }
 
     fun tag(t: String): SemanticsNodeInteraction = rule.onNodeWithTag(t, useUnmergedTree = true)

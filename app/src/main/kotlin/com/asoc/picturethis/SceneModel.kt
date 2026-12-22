@@ -231,6 +231,7 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
         if (project.readOnly) return
         touching = true
         // Zooming in makes the brush finer on the picture, the same size under the finger.
+        waitingStrokes.incrementAndGet()
         strokes.trySend(Stroke.Dab(kind, from, to, brushRadius / zoom, if (kind == Paint.SUBJECT) bench.tools.hold else 0f, erasing))
     }
 
@@ -239,6 +240,7 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
     fun clear(kind: Paint) { if (!project.readOnly) strokes.trySend(Stroke.Clear(kind)) }
 
     private var fresh: Mask? = null
+    private val waitingStrokes = java.util.concurrent.atomic.AtomicInteger()
 
     private suspend fun paint(s: Stroke) {
         val guide = sources?.guide ?: return
@@ -250,7 +252,7 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
                 }
                 val w = m.width; val h = m.height
                 m.stroke(s.from.x * w, s.from.y * h, s.to.x * w, s.to.y * h, s.radius * maxOf(w, h), s.erase, guide, s.hold)
-                if (strokes.isEmpty) { refreshOverlay(); wake.trySend(Unit) }
+                if (waitingStrokes.decrementAndGet() <= 0) { refreshOverlay(); wake.trySend(Unit) }
             }
             is Stroke.Lift -> {
                 val m = fresh

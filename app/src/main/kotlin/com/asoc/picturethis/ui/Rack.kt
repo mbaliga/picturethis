@@ -7,7 +7,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -109,7 +108,7 @@ fun Rack(
     val tapGlass by rememberUpdatedState(onGlass)
     val glassOn by rememberUpdatedState(glassEnabled)
 
-    BoxWithConstraints(modifier.fillMaxWidth().height(diameter)) {
+    Box(modifier.fillMaxWidth().height(diameter)) {
         val d = with(LocalDensity.current) { diameter.toPx() }
         val spacing = d * 0.93f
         Canvas(
