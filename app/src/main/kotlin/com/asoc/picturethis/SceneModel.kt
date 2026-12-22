@@ -79,8 +79,8 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
 
     private class Sources(val full: Frame, val quick: Frame, val guide: Frame)
     private var sources: Sources? = null
-    private var subject: Mask? = null
-    private var protect: Mask? = null
+    @Volatile private var subject: Mask? = null
+    @Volatile private var protect: Mask? = null
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private val strokes = Channel<Stroke>(Channel.UNLIMITED)
     private val saving = Mutex()
@@ -239,6 +239,8 @@ class SceneModel(private val context: Context, private val store: ProjectStore, 
         if (project.readOnly) return
         touching = true
         if (kind == Paint.SUBJECT) hasSubject = true else hasProtect = true
+        // Painting shows at once: do not wait for a fine drawing that is out of date anyway.
+        stale = true; busy?.stop()
         // Zooming in makes the brush finer on the picture, the same size under the finger.
         waitingStrokes.incrementAndGet()
         strokes.trySend(Stroke.Dab(kind, from, to, brushRadius / zoom, if (kind == Paint.SUBJECT) bench.tools.hold else 0f, erasing))

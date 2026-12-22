@@ -30,7 +30,8 @@ The WebView prototype (P0) is gone, as the specification planned. It stays in th
 ## Proven, and by what
 
 - `core` unit tests: exact protection under every edit at once, on fine and coarse grids; tiled and whole rendering equal; bokeh shapes; shadow direction, length and tip position; no halo round a focused subject; undo; malformed, torn and future project files; the original byte for byte the same after editing.
-- Emulator job: first launch without the camera, import through the share menu, every lens, PNG export with an independent pixel comparison, reopening after the activity is rebuilt, JPEG export at 200 percent text and in landscape, a photo taken with the emulator's simulated camera, and one start of the shrunk release build.
+- Emulator journey, Android 16 (API 36): first launch without the camera, import through the share menu, every lens, the ring and swipe gestures, PNG export with an independent pixel comparison, reopening after the activity is rebuilt, JPEG export at 200 percent text and in landscape, both surfaces, and one start of the shrunk release build.
+- Emulator camera, API 31 and 36: manual rings, tap to focus, a photo taken and opened in the editor, and the camera given back and taken again. This uses the emulator's simulated camera.
 
 ## Not proven
 
