@@ -108,6 +108,7 @@ fun CaptureScreen(app: AppModel) {
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it; refused = !it && activity?.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA) == false }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = granted() }
     val import = rememberImport(app)
+    LaunchedEffect(app.wantsImport) { if (app.wantsImport) { app.wantsImport = false; import() } }
 
     val ready = allowed && desk.status is CameraStatus.Ready
     var count by remember { mutableIntStateOf(0) }

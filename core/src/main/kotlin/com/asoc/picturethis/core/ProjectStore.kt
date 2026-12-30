@@ -108,6 +108,8 @@ class ProjectStore(private val root: File, private val clock: () -> Long = Syste
 
     fun saveThumb(projectId: String, jpeg: ByteArray) = write(File(folder(projectId), THUMB), jpeg)
 
+    fun thumb(projectId: String): File? = File(folder(projectId), THUMB).takeIf { it.exists() }
+
     fun open(id: String): Project {
         val dir = folder(id)
         val file = File(dir, INDEX)
