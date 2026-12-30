@@ -26,6 +26,7 @@ The app stores projects and a few settings. These four say all of it that is wor
 ## Privacy
 
 - A photo can show anyone, so Last project shows shut blades until Show picture is pressed. Then it also shows the picture of the next project, until Hide picture is pressed.
+- Under two rows tall there is no room for a button. A picture that was shown stays shown there: make the widget taller to hide it.
 - That choice belongs to one widget on one phone. It is not carried over to a new phone.
 - Dates, counts and lens names are always shown. The widgets are for the home screen only.
 
