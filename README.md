@@ -21,6 +21,7 @@ Light, shadow and blur are drawn from the lines and areas you mark. They are app
 | --- | --- |
 | `core/` | Scene model, history, masks, rendering, project files. Plain Kotlin, unit tested, no Android classes |
 | `app/` | The app: Jetpack Compose and CameraX |
+| `widget-kit/` | The shared home screen widget kit, copied. What the widgets show: `docs/WIDGETS.md` |
 | `testdata/` | A drawn test scene. No photographs |
 | `docs/SPEC.md`, `docs/EXECUTION_PLAN.md` | The product specification and its plan |
 | `docs/STATUS.md` | What is built, tested and missing |

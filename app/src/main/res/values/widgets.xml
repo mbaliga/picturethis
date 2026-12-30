@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widgets (docs/WIDGETS.md). -->
+<resources>
+    <!-- The app's own green: dark enough to read on white, bright behind the one main button. -->
+    <color name="wk_accent">#2B7A3A</color>
+    <color name="wk_accent_fill">#9BE8A4</color>
+
+    <string name="pw_camera">Camera</string>
+    <string name="pw_camera_about">Open the camera, with a timer if you want one, or import a photo.</string>
+    <string name="pw_last">Last project</string>
+    <string name="pw_last_about">The project you worked on last. Its picture is hidden until you press Show.</string>
+    <string name="pw_lenses">Lenses</string>
+    <string name="pw_lenses_about">What each lens is set to in your last project. Press one to pick it up.</string>
+    <string name="pw_projects">Projects</string>
+    <string name="pw_projects_about">Your latest projects, by date.</string>
+
+    <string name="pw_open_camera">Open camera</string>
+    <string name="pw_timer_off">Timer off</string>
+    <string name="pw_timer">Timer %1$d s</string>
+    <string name="pw_camera_timer">Camera with a %1$d second timer</string>
+    <string name="pw_import">Import</string>
+
+    <string name="pw_none">None yet</string>
+    <string name="pw_none_body">Import a photo.</string>
+    <string name="pw_trouble">Open the app</string>
+    <string name="pw_trouble_body">Your projects couldn\'t be read here.</string>
+
+    <string name="pw_date_time">%1$s, %2$s</string>
+    <string name="pw_no_changes">No changes</string>
+    <string name="pw_last_edit">Last edit</string>
+    <string name="pw_imported">Imported</string>
+    <string name="pw_in_all">%d in all</string>
+    <string name="pw_show">Show picture</string>
+    <string name="pw_hide">Hide picture</string>
+    <string name="pw_hidden">Picture hidden</string>
+    <string name="pw_shown">Picture shown</string>
+    <string name="pw_more">+%d more</string>
+    <plurals name="pw_steps">
+        <item quantity="one">%d step</item>
+        <item quantity="other">%d steps</item>
+    </plurals>
+
+    <string name="pw_light">Light</string>
+    <string name="pw_focus">Focus</string>
+    <string name="pw_subject">Subject</string>
+    <string name="pw_shadow">Shadow</string>
+    <string name="pw_air">Air</string>
+    <string name="pw_glass">Glass</string>
+    <string name="pw_protect">Protect</string>
+
+    <string name="pw_set_off">Off</string>
+    <string name="pw_set_as_shot">As shot</string>
+    <string name="pw_set_clear">Clear</string>
+    <string name="pw_set_none">None</string>
+    <string name="pw_set_moon">Moon</string>
+    <string name="pw_set_sun">Sun</string>
+    <string name="pw_set_blurred">Blurred</string>
+    <string name="pw_set_painted">Painted</string>
+    <string name="pw_set_on">On</string>
+    <string name="pw_set_golden">Golden</string>
+    <string name="pw_set_dusk">Dusk</string>
+    <string name="pw_set_blue">Blue</string>
+    <string name="pw_set_night">Night</string>
+    <string name="pw_set_haze">Haze</string>
+    <string name="pw_set_stars">Stars</string>
+    <string name="pw_set_silver">Silver</string>
+    <string name="pw_set_amber">Amber</string>
+    <string name="pw_set_cobalt">Cobalt</string>
+    <string name="pw_set_ember">Ember</string>
+    <string name="pw_set_linen">Linen</string>
+    <string name="pw_set_moss">Moss</string>
+    <string name="pw_set_adjusted">Adjusted</string>
+</resources>

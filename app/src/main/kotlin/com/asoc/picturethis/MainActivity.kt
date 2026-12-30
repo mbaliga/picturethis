@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.core.content.IntentCompat
+import com.asoc.picturethis.core.Way
 import com.asoc.picturethis.ui.CaptureScreen
 import com.asoc.picturethis.ui.LocalSkin
 import com.asoc.picturethis.ui.Metal
@@ -33,6 +34,7 @@ import com.asoc.picturethis.ui.Say
 import com.asoc.picturethis.ui.SceneScreen
 import com.asoc.picturethis.ui.SettingsScreen
 import com.asoc.picturethis.ui.ground
+import com.asystemofcells.widgetkit.WidgetKit
 
 class MainActivity : ComponentActivity() {
     private val app: AppModel by viewModels()
@@ -74,8 +76,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); receive(intent) }
 
-    /** A picture shared from another app. */
+    /** A picture shared from another app, or a press on a widget. */
     private fun receive(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_VIEW) {
+            // Coming back from the recent apps list brings the old press along: it was answered long ago.
+            if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) Way.parse(intent.getStringExtra(WidgetKit.EXTRA_OPEN))?.let(app::arrive)
+            return
+        }
         if (intent?.action != Intent.ACTION_SEND || intent.type?.startsWith("image/") != true) return
         IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java)?.let { app.import(it, Place.CAPTURE) }
     }

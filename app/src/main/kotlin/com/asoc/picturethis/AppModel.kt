@@ -12,9 +12,14 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.asoc.picturethis.camera.CameraDesk
 import com.asoc.picturethis.core.Entry
+import com.asoc.picturethis.core.Lens
 import com.asoc.picturethis.core.ProjectStore
+import com.asoc.picturethis.core.Way
+import com.asoc.picturethis.widgets.Home
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
@@ -43,11 +48,15 @@ class AppModel(app: Application, private val memory: SavedStateHandle) : Android
     var notice by mutableStateOf<String?>(null)
     /** Set while the viewfinder is up, so the volume keys can take the photo. */
     var onShutterKey: (() -> Unit)? = null
+    /** Set by a widget. The camera screen opens the photo picker once and clears it. */
+    var wantsImport by mutableStateOf(false)
+    private val listing = Mutex()
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
             store.sweep()
             refresh()
+            Home.start(app)
         }
         memory.get<String>("project")?.let { open(it) }
     }
@@ -72,14 +81,31 @@ class AppModel(app: Application, private val memory: SavedStateHandle) : Android
         return true
     }
 
-    fun refresh() { viewModelScope.launch(Dispatchers.IO) { val l = store.list(); withContext(Dispatchers.Main) { projects = l } } }
+    fun refresh() { viewModelScope.launch(Dispatchers.IO) { val l = listing.withLock { store.list().also { Home.changed(getApplication(), it) } }; withContext(Dispatchers.Main) { projects = l } } }
 
-    fun open(id: String, from: Place = Place.CAPTURE) {
+    fun open(id: String, from: Place = Place.CAPTURE, lens: Lens? = null) {
         viewModelScope.launch {
             try {
                 val p = withContext(Dispatchers.IO) { store.open(id) }
                 show(p, from)
+                lens?.let { scene?.choose(it) }
             } catch (e: Exception) { memory["project"] = null; notice = "This project could not be opened." }
+        }
+    }
+
+    /** A press on a home screen widget. It goes where the back gesture could have gone, and never stops an export. */
+    fun arrive(way: Way) {
+        val s = scene
+        if (s?.export is Export.Working || opening) return
+        if (way is Way.Open && s != null && s.project.id == way.id) { s.export = null; way.lens?.let(s::choose); place = Place.SCENE; return }
+        s?.let { close() }
+        go(Place.CAPTURE)
+        when (way) {
+            Way.Camera -> Unit
+            is Way.Timer -> prefs.timer = way.seconds
+            Way.Import -> wantsImport = true
+            Way.Projects -> go(Place.PROJECTS)
+            is Way.Open -> open(way.id, lens = way.lens)
         }
     }
 
