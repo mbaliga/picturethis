@@ -5,7 +5,7 @@ Four widgets, drawn by Android with the app closed. All resize both ways from on
 | Widget | Shows | Press | Hidden until asked |
 | --- | --- | --- | --- |
 | Camera | Whether the timer is on | Opens the camera, the camera with a 3 or 10 second timer, or the photo picker | |
-| Last project | When it was last saved, how many steps, which lenses were used | Opens that project. Show picture and Hide picture change only this widget | The picture |
+| Last project | When it was last saved and how many steps it has | Opens that project. Show picture and Hide picture change only this widget | The picture |
 | Lenses | What each lens is set to in the last project | Opens that project with that lens in hand | |
 | Projects | How many, their size, the latest six by date | Opens that project, or the list | |
 
@@ -18,7 +18,7 @@ The app stores projects and a few settings. These four say all of it that is wor
 ## Where it comes from
 
 - `core/Glance.kt` makes a short summary from the project list. `AppModel.refresh` hands it over whenever the list is read: after a save, an import, a delete, a new preview. `widgets/Home.kt` writes it to private storage that is never backed up, and redraws only when something in it differs.
-- With no summary yet, a widget reads the projects themselves. So it never says "No projects yet" when there are some.
+- With no summary yet, a widget reads the projects themselves. So it never says "None yet" when there are some.
 - The timer is read from the settings. Changing it redraws the Camera widget.
 - A press carries a word from a fixed list (`Way` in `core/Glance.kt`). Anything else is ignored. A press while a picture is being exported only brings the app forward.
 - `widget-kit/` is a copy from Shared-Libraries-asoc. Change it there.
@@ -31,7 +31,7 @@ The app stores projects and a few settings. These four say all of it that is wor
 
 ## States
 
-First run and no projects: "No projects yet", with Import. A preview that is missing or can't be read: no picture and no button. Projects that can't be read: "Couldn't read your projects". The camera's own permission is asked for on the camera screen, never by a widget. Dates are written out ("30 Dec, 14:05") so they stay true overnight.
+First run and no projects: "None yet", with Import. A preview that is missing or can't be read: no picture and no button. Projects that can't be read: "Open the app". The camera's own permission is asked for on the camera screen, never by a widget. Dates are written out ("30 Dec", never "today") so they stay true overnight.
 
 ## Checked, and not
 

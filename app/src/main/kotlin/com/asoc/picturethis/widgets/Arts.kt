@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.Rect
 import android.graphics.RectF
 import com.asystemofcells.widgetkit.Art
 import java.io.File
@@ -14,17 +13,17 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-/** The project's own small preview, filling its place with rounded corners. */
+/** The project's own small preview, whole and never cropped, with rounded corners. */
 internal class PictureArt private constructor(private val b: Bitmap) : Art {
     override fun aspect() = b.width / b.height.toFloat()
     override fun differsAtNight() = false
 
     override fun draw(canvas: Canvas, w: Int, h: Int, dp: Float, night: Boolean) {
-        canvas.clipPath(Path().apply { addRoundRect(RectF(0f, 0f, w.toFloat(), h.toFloat()), 12 * dp, 12 * dp, Path.Direction.CW) })
-        val k = minOf(b.width / w.toFloat(), b.height / h.toFloat())
-        val cw = (w * k).toInt().coerceIn(1, b.width); val ch = (h * k).toInt().coerceIn(1, b.height)
-        val x = (b.width - cw) / 2; val y = (b.height - ch) / 2
-        canvas.drawBitmap(b, Rect(x, y, x + cw, y + ch), Rect(0, 0, w, h), Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
+        val k = minOf(w / b.width.toFloat(), h / b.height.toFloat())
+        val x = (w - b.width * k) / 2; val y = (h - b.height * k) / 2
+        val at = RectF(x, y, w - x, h - y)
+        canvas.clipPath(Path().apply { addRoundRect(at, 12 * dp, 12 * dp, Path.Direction.CW) })
+        canvas.drawBitmap(b, null, at, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
     }
 
     companion object { fun read(f: File?): PictureArt? = f?.let { BitmapFactory.decodeFile(it.path) }?.let(::PictureArt) }

@@ -20,14 +20,16 @@
     <string name="pw_camera_timer">Camera with a %1$d second timer</string>
     <string name="pw_import">Import</string>
 
-    <string name="pw_none">No projects yet</string>
-    <string name="pw_none_body">Import a photo to start one.</string>
-    <string name="pw_trouble">Couldn\'t read your projects</string>
-    <string name="pw_trouble_body">Open the app to see them.</string>
+    <string name="pw_none">None yet</string>
+    <string name="pw_none_body">Import a photo.</string>
+    <string name="pw_trouble">Open the app</string>
+    <string name="pw_trouble_body">Your projects couldn\'t be read here.</string>
 
     <string name="pw_date_time">%1$s, %2$s</string>
-    <string name="pw_time_and">%1$s · %2$s</string>
-    <string name="pw_no_changes">No changes yet</string>
+    <string name="pw_no_changes">No changes</string>
+    <string name="pw_last_edit">Last edit</string>
+    <string name="pw_imported">Imported</string>
+    <string name="pw_in_all">%d in all</string>
     <string name="pw_show">Show picture</string>
     <string name="pw_hide">Hide picture</string>
     <string name="pw_hidden">Picture hidden</string>
@@ -36,10 +38,6 @@
     <plurals name="pw_steps">
         <item quantity="one">%d step</item>
         <item quantity="other">%d steps</item>
-    </plurals>
-    <plurals name="pw_count">
-        <item quantity="one">%d project</item>
-        <item quantity="other">%d projects</item>
     </plurals>
 
     <string name="pw_light">Light</string>
